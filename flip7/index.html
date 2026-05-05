@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flip7</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="assets/cards/22_card_back.png" alt="" />
+          </span>
+          <div>
+            <h1>Flip7</h1>
+            <p>Design by Eric Olsen,O'Neil Mabile. Made by DarKrai</p>
+          </div>
+        </div>
+        <div class="top-actions" aria-label="Game actions">
+          <button class="icon-button" id="rulesBtn" type="button" title="规则">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" />
+              <path d="M8 7h8M8 11h8M8 15h5" />
+            </svg>
+            <span>规则</span>
+          </button>
+          <button class="icon-button" id="resetBtn" type="button" title="新局">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v6h6" />
+            </svg>
+            <span>新局</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="setup-panel" id="setupPanel" aria-labelledby="setupTitle">
+        <div class="setup-copy">
+          <h2 id="setupTitle">牌桌设置</h2>
+          <p>3-8 个席位，可设置本地玩家或机器人。目标分默认 200。</p>
+        </div>
+        <form id="setupForm" class="setup-form">
+          <label class="field compact-field">
+            <span>目标分</span>
+            <input id="targetScoreInput" type="number" min="50" max="500" step="10" value="200" />
+          </label>
+          <div class="player-editor" id="playerEditor" aria-label="玩家"></div>
+          <div class="setup-actions">
+            <button class="secondary-button" id="addPlayerBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>席位</span>
+            </button>
+            <button class="primary-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7-11-7Z" />
+              </svg>
+              <span>开局</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="hud" id="hud" hidden>
+        <div class="hud-chip">
+          <span>回合</span>
+          <strong id="roundValue">1</strong>
+        </div>
+        <div class="hud-chip">
+          <span>牌库</span>
+          <strong id="deckValue">94</strong>
+        </div>
+        <div class="hud-chip">
+          <span>目标</span>
+          <strong id="targetValue">200</strong>
+        </div>
+        <div class="hud-chip wide" id="turnChip">
+          <span>轮到</span>
+          <strong id="turnValue">-</strong>
+        </div>
+      </section>
+
+      <section class="table-wrap" id="tableWrap" hidden>
+        <div class="players-grid" id="playersGrid" aria-live="polite"></div>
+
+        <aside class="command-panel" aria-label="Commands">
+          <div class="prompt-block">
+            <span>牌局信息</span>
+            <strong>分数、牌库与日志</strong>
+          </div>
+          <div class="scoreboard" id="scoreboard"></div>
+          <div class="log-panel">
+            <div class="log-title">牌局记录</div>
+            <ol id="logList"></ol>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="target-layer" id="targetLayer" hidden>
+      <div class="target-dialog" role="dialog" aria-modal="true" aria-labelledby="targetTitle">
+        <span id="targetKicker">行动牌</span>
+        <h2 id="targetTitle">选择目标</h2>
+        <div class="target-options" id="targetOptions"></div>
+      </div>
+    </div>
+
+    <div class="opponent-hover-layer" id="opponentHoverLayer" hidden></div>
+    <div class="event-layer" id="eventLayer" hidden></div>
+    <div class="settlement-layer" id="settlementLayer" hidden></div>
+
+    <dialog class="rules-dialog" id="rulesDialog">
+      <form method="dialog">
+        <button class="icon-button close-button" type="submit" title="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+          <span>关闭</span>
+        </button>
+      </form>
+      <h2>规则摘记</h2>
+      <ul>
+        <li>牌库：数字 0-12，0 和 1 各 1 张，2 有 2 张，一直到 12 有 12 张；行动牌 Freeze、Flip Three、Second Chance 各 3 张；修饰牌 +2、+4、+6、+8、+10、x2 各 1 张。</li>
+        <li>翻到重复数字会爆牌，除非有 Second Chance；它会和重复数字一起弃掉。</li>
+        <li>Freeze 会让一个仍在场的玩家立刻停牌结算。Flip Three 会让一个仍在场的玩家最多连续翻 3 张。</li>
+        <li>凑齐 7 个不同数字会立刻结束本回合，并获得 15 分奖励。</li>
+        <li>计分先合计数字牌，x2 只翻倍数字牌总和，然后再加上加分修饰牌和 Flip 7 奖励。</li>
+      </ul>
+      <p class="source-note">规则参考 The Op FAQ、Board Game Arena 帮助、Dized 和公开产品信息。原版卡面美术没有被复制使用。</p>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
